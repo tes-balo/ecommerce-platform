@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        CHILD POM — this service inherits everything from the parent pom.xml.
+        It only needs to declare its OWN specific dependencies (the ones
+        other services like product-service won't need).
+
+        FastAPI equivalent: this is like your individual service's
+        requirements.txt, but it inherits shared deps from the parent.
+    -->
+
+    <parent>
+        <groupId>com.ecommerce</groupId>
+        <artifactId>ecommerce-platform</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>  <!-- points up to parent -->
+    </parent>
+
+    <artifactId>user-service</artifactId>
+    <name>User Service</name>
+    <description>Handles registration, authentication, and user profile management</description>
+
+    <dependencies>
+
+        <!-- ============================================================
+             WEB LAYER
+             Spring Web = @RestController, @GetMapping, @PostMapping etc.
+             FastAPI equivalent: from fastapi import FastAPI, APIRouter
+        ============================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ============================================================
+             DATABASE LAYER
+             Spring Data JPA = ORM, @Entity, @Repository, auto-generated queries
+             FastAPI equivalent: SQLAlchemy + Alembic combined
+        ============================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- PostgreSQL JDBC driver — the actual database connector -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Flyway — database migration tool, like Alembic for Python
+             Manages your schema changes as versioned SQL files -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+
+        <!-- ============================================================
+             SECURITY LAYER
+             Spring Security = authentication + authorization framework
+             FastAPI equivalent: python-jose + passlib + Depends(get_current_user)
+             But Spring Security is FAR more powerful out of the box.
+        ============================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- JWT — jjwt library for creating and validating tokens
+             No version needed — inherited from parent dependencyManagement -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ============================================================
+             VALIDATION
+             @Valid, @NotBlank, @Email, @Size on your request DTOs
+             FastAPI equivalent: Pydantic field validators
+        ============================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ============================================================
+             SERVICE DISCOVERY
+             Eureka Client — registers this service with the Eureka server
+             so other services can find it by name instead of hardcoded URL.
+             FastAPI equivalent: nothing built-in; you'd use Consul manually
+        ============================================================ -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+        </dependency>
+
+        <!-- ============================================================
+             OBSERVABILITY
+             Actuator — exposes /actuator/health, /actuator/metrics etc.
+             FastAPI equivalent: manually writing a /health endpoint
+        ============================================================ -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- MapStruct — compile-time DTO <-> Entity mapper
+             No version — inherited from parent -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+        </dependency>
+
+        <!-- ============================================================
+             TESTING
+             Testcontainers — runs a real PostgreSQL Docker container
+             during tests instead of an in-memory fake database
+        ============================================================ -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- This makes the user-service JAR executable (runnable fat JAR) -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
